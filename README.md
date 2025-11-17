@@ -7,8 +7,8 @@ cd C-DAT-300-COT-2-1-endtoendml-3.git
 ### 2. Créer l'environnement virtuel
 
 ```bash
-python3 -m venv .sent_anal
-source .sent_anal/bin/activate  
+python3 -m venv .sentiment_analysis
+source .sentiment_analysis/bin/activate  
 ```
 
 ### 3. Installer les packets
