@@ -1,0 +1,17 @@
+### 1. Cloner le projet
+
+```bash
+git clone git@github.com:EpitechCodingAcademyPromo2026/C-DAT-300-COT-2-1-endtoendml-3.git
+cd C-DAT-300-COT-2-1-endtoendml-3.git
+```
+### 2. Créer l'environnement virtuel
+
+```bash
+python3 -m venv .sent_anal
+source .sent_anal/bin/activate  
+```
+
+### 3. Installer les packets
+```bash
+pip3 install -r requirements.txt
+```
