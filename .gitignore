@@ -1,3 +1,2 @@
-*.csv
-.sentiment_analysis
-__pycache__
+# python compiled files
+__pycache__/
