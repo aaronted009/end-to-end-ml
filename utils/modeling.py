@@ -10,6 +10,7 @@ from sklearn.model_selection import GridSearchCV
 from sklearn.svm import LinearSVC
 
 import pandas as pd
+import pickle
 from scipy.sparse import spmatrix
 
 def split_data(dataset: pd.DataFrame):
@@ -118,6 +119,10 @@ def transform_train_test(train, test):
     
     train_transformed = tfidf_model.fit_transform(train)
     test_transformed = tfidf_model.transform(test)
+    
+    with open('../data/processed/tfidf.pkl', 'wb') as f:
+    
+        pickle.dump({'model' : tfidf_model}, f)
 
     return train_transformed, test_transformed
 
