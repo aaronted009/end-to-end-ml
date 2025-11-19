@@ -1,23 +1,26 @@
-from sklearn.feature_extraction.text import TfidfVectorizer
 from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 
+from sklearn.naive_bayes import MultinomialNB, ComplementNB, BernoulliNB
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GridSearchCV
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import LinearSVC
 
 import pandas as pd
-import numpy as np
+from scipy.sparse import spmatrix
 
 def split_data(dataset: pd.DataFrame):
+    
+    dataset = dataset[dataset['label'] != 'unsup']
     
     test = dataset[dataset['type'] == 'test']
     train = dataset[dataset['type'] == 'train']
     
-    X_train = train['review']
-    X_test = test['review']
+    X_train = train['reviewText']
+    X_test = test['reviewText']
     
     y_train = train['label']
     y_test = test['label']
@@ -41,12 +44,74 @@ def preprocess_text(raw_text: str):
     
     return ' '.join(lemmatized_tokens)
 
+def fetch_stopwords():
+    '''Return customized stopwords'''
+    
+    filepath = "../data/processed/My_stopwords.txt"
+    all_stopwords = set(stopwords.words('english'))
+    try:
+        with open(filepath, "r", encoding="utf-8") as f:
+            raw_data = f.read()
+            
+        data_fetch = raw_data.split(",")
+        mine_stopwords = [word.strip().strip('"').strip("'").lower() for word in data_fetch if word.strip()]
+        all_stopwords.update(mine_stopwords)
+
+    except FileNotFoundError:
+        print("Le fichier My_stopwords.txt est introuvable. Les stopwords par défaut seront utilisés.")
+
+    except Exception as e:
+        print(f"Une erreur est survenue : {e}")
+    
+    return all_stopwords
+    
+def preprocessing(book_text: str):
+    
+    # recuperer chaque review de chaque ligne de la dataframeZ
+    lines = [line.strip() for line in book_text.split("\n") if line.strip()]
+
+    # Tokenisation
+    tokens = []
+    for line in lines:
+        tokens.extend(word_tokenize(line))
+
+    mine_stopwords = fetch_stopwords()
+    french_stopwords = set(stopwords.words('french'))
+    
+
+    clean_tokens = [
+        w.lower() for w in tokens 
+        if w.isalpha() and len(w) > 1
+    ]
+    
+    clean_tokens = [
+        w for w in clean_tokens 
+        if w not in mine_stopwords 
+        and w not in french_stopwords
+    ]
+
+    # Lemmatisation
+    lemmatizer = WordNetLemmatizer()
+    lemmatized_words = [lemmatizer.lemmatize(word, 'n') for word in clean_tokens]
+
+    lemmatized_words = [
+        w for w in lemmatized_words 
+        if w not in mine_stopwords 
+        and w not in french_stopwords
+    ]
+    
+    processed_text = ' '.join(lemmatized_words)
+
+    return processed_text
+
+# ======================================
+
 tfidf_model = TfidfVectorizer(
     stop_words='english', 
     max_features=10000, 
-    max_df=0.8, 
-    min_df=3, 
-    token_pattern=r'\b\w{5,}\b'
+    max_df=0.9, 
+    min_df=2, 
+    # token_pattern=r'\b\w{5,}\b'
 )
 
 def transform_train_test(train, test):
@@ -57,20 +122,26 @@ def transform_train_test(train, test):
     return train_transformed, test_transformed
 
 
-def render_best_model(X, y):
+def render_best_model(X: spmatrix, y: pd.Series) -> list:
     
     result = list()
     
     models = {
         'mnb' : MultinomialNB(),
-        # 'knn' : KNeighborsClassifier(),
+        'lor' : LogisticRegression(random_state=42),
+        'bnb' : BernoulliNB(),
+        'cmnb' : ComplementNB(),
+        'rdf' : RandomForestClassifier(random_state=42),
         'lsvc' : LinearSVC(random_state=42, max_iter=1000) 
     }
     
     params = {
-        'mnb' : {'alpha' : [1, 3, 5, 10]} ,
-        # 'knn' : {'n_neighbors' : [1, 3, 5, 10]} ,
-        'lsvc' : {'C' : [1, 3, 5, 10] }
+        'mnb' : {'alpha' : [1, 10, 25, 50, 100]} ,
+        'lor' : {'C' : [1, 10, 25, 50, 100]},
+        'bnb' : {'alpha': [1, 10, 25, 50, 100]},
+        'cmnb' : {'alpha': [1, 10, 25, 50, 100]},
+        'rdf' : {'n_estimators': [50, 100, 150]},
+        'lsvc' : {'C' : [1, 10, 25, 50, 100] }
     }   
 
     for name, model in models.items():
