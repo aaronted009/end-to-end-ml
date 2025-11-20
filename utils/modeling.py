@@ -168,8 +168,54 @@ def render_best_model(X: spmatrix, y: pd.Series) -> list:
         })
 
         print(f"Best parameters: {grid_search.best_params_}")
-        print(f"Best score: {grid_search.best_score_}")
+        print(f"Best score: {grid_search.best_score_:.4}")
         
     return result
         
+def render_tweet_tfidf(words: str):
+    
+    words = preprocessing(words)
+    
+    try:
         
+        with open('../data/processed/tfidf.pkl', 'rb') as f:
+            
+            content = pickle.load(f)
+            
+        tfidf = content['model']
+        
+        return tfidf.transform([words])
+    
+    except FileNotFoundError:
+        
+        print('Tf-Idf model not found. You may need to run generate_model notebook before.')
+        
+def predict_tweet_label(tweet: str):
+    
+    print('\nMaking prediction ..')    
+    
+    transformed_tweet = render_tweet_tfidf(tweet)
+    if not isinstance(transformed_tweet, spmatrix):
+        
+        print('Error while tranforming tweet')
+        return
+    
+    try:
+        
+        with open('../data/processed/best_model.pkl', 'rb') as f:
+            
+            content = pickle.load(f)
+        
+        model = content['model']
+        
+        return model.predict(transformed_tweet)[0]
+    
+    except FileNotFoundError:
+        
+        print('Best model not found. You may need to run generate_model notebook before.')
+        
+if __name__ == '__main__':
+    
+    sentence = input('enter a review: ')
+    prediction = predict_tweet_label(sentence)
+    print(sentence, '\nTag: ', prediction)
