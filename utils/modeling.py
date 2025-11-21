@@ -190,7 +190,7 @@ def render_tweet_tfidf(words: str):
         
         print('Tf-Idf model not found. You may need to run generate_model notebook before.')
         
-def predict_tweet_label(tweet: str):
+def predict_post_label(tweet: str):
     
     print('\nMaking prediction ..')    
     
@@ -217,16 +217,5 @@ def predict_tweet_label(tweet: str):
 if __name__ == '__main__':
     
     sentence = input('enter a review: ')
-    prediction = predict_tweet_label(sentence)
+    prediction = predict_post_label(sentence)
     print(sentence, '\nTag: ', prediction)
-    
-def display_cm_heatmap(confusion_matrix):
-    
-    plt.figure(figsize=(12, 10))
-    sns.heatmap(confusion_matrix, annot=True, fmt='d', cmap='Reds', 
-            xticklabels=['pos', 'neg'],
-            yticklabels=['pos', 'neg'],
-            cbar_kws={'label': 'Predictions'})
-    plt.title(f'Confusion matrix')
-    plt.tight_layout()
-    plt.show()
