@@ -3,17 +3,7 @@ from kafka import KafkaConsumer
 from sqlalchemy.exc import SQLAlchemyError
 from database import SessionLocal
 from models import RedditPost
-import logging
 from datetime import datetime
-
-
-consumer = KafkaConsumer(
-    "reddit_stream",
-    bootstrap_servers="localhost:9092",
-    auto_offset_reset="earliest",
-    enable_auto_commit=True,
-    value_deserializer=lambda m: json.loads(m.decode("utf-8"))
-)
 
 KAFKA_BOOTSTRAP = "localhost:9092"
 INPUT_TOPIC = "reddit_sentiment"
