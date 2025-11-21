@@ -36,15 +36,11 @@ def stream_to_kafka(interval=5):
             posts = fetch_reddit_posts(subreddit)
 
             for post in posts:
-                if post["id"] not in seen_ids:
+                if post["id"] not in seen_ids and post['selftext'].strip():
+                    
                     print(f"→ New review in {subreddit} sent : {post['selftext'][:100]} ...")
                     try:
-                        producer.send(
-                            'reddit_posts', {
-                                **post,
-                                'topic': topic
-                            }
-                        )
+                        producer.send(topic, post)
                         seen_ids.add(post["id"])
                     except Exception as e:
                         print(
