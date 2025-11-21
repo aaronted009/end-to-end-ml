@@ -6,7 +6,7 @@ TECHNOLOGY_SUBREDDIT = "technology"
 GAMING_SUBREDDIT = "gaming"
 
 
-def fetch_reddit_posts(subreddit=NETFLIX_SUBREDDIT):
+def fetch_reddit_posts(subreddit):
     url = f"https://www.reddit.com/r/{subreddit}/new.json"
     headers = {"User-Agent": "kafka-stream-agent"}
     try:
