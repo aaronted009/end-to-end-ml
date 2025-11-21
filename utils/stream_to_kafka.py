@@ -1,33 +1,47 @@
 import time
 import json
 from kafka import KafkaProducer
-from fetch_reddit_posts import fetch_reddit_posts
+from fetch_reddit_posts import (
+    fetch_reddit_posts,
+    NETFLIX_SUBREDDIT,
+    TECHNOLOGY_SUBREDDIT,
+    GAMING_SUBREDDIT,
+)
 
 
 # Kafka producer
 producer = KafkaProducer(
     bootstrap_servers="localhost:9092",
-    value_serializer=lambda v: json.dumps(v).encode("utf-8")
+    value_serializer=lambda v: json.dumps(v).encode("utf-8"),
 )
 
-TOPIC_NAME = "reddit_stream"
+NETFLIX_TOPIC = "netflix_stream"
+TECHNOLOGY_TOPIC = "technology_stream"
+GAMING_TOPIC = "gaming_stream"
 
-SUBREDDIT = "netflix"
-def stream_to_kafka(subreddit=SUBREDDIT, interval=5):
-    print(f"Streaming from /r/{subreddit} to Kafka…")
+subreddits_topics = {
+    NETFLIX_SUBREDDIT: NETFLIX_TOPIC,
+    TECHNOLOGY_SUBREDDIT: TECHNOLOGY_TOPIC,
+    GAMING_SUBREDDIT: GAMING_TOPIC,
+}
+
+
+def stream_to_kafka(interval=5):
 
     seen_ids = set()
 
     while True:
-        posts = fetch_reddit_posts(subreddit)
+        for subreddit, topic in subreddits_topics.items():
+            print(f"Streaming from /r/{subreddit} to Kafka…")
+            posts = fetch_reddit_posts(subreddit)
 
-        for post in posts:
-            if post["id"] not in seen_ids:
-                print("→ New review sent :", post["selftext"])
-                producer.send(TOPIC_NAME, post)
-                seen_ids.add(post["id"])
+            for post in posts:
+                if post["id"] not in seen_ids:
+                    print(f"→ New review in {subreddit} sent : {post['selftext']}")
+                    producer.send(topic, post)
+                    seen_ids.add(post["id"])
 
-        time.sleep(interval)
+            time.sleep(interval)
 
 
-stream_to_kafka(SUBREDDIT)
+stream_to_kafka()
