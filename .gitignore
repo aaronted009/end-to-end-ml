@@ -3,3 +3,4 @@ __pycache__/
 *.csv
 .sentiment_analysis
 __pycache__
+*.env
