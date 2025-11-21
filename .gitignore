@@ -1,6 +1,10 @@
 # python compiled files
 __pycache__/
+*.env
+
+# Other files
 *.csv
 .sentiment_analysis
-__pycache__
-*.env
+
+# Virtual environment
+venv
