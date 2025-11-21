@@ -16,7 +16,7 @@ consumer = KafkaConsumer(
 )
 
 KAFKA_BOOTSTRAP = "localhost:9092"
-INPUT_TOPIC = "reddit_stream"
+INPUT_TOPIC = "reddit_sentiment"
 GROUP_ID = "reddit_loader"
 
 def create_consumer():

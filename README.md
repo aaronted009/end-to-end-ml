@@ -39,3 +39,8 @@ pip install sqlalchemy psycopg2-binary
 pip install python-dotenv
 cp utils/.env_example utils/.env
 ```
+### Installation et creation de la base de données
+```bash
+pip install python-dotenv
+cp utils/.env_example utils/.env
+```
