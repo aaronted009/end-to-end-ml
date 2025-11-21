@@ -15,4 +15,10 @@ source .sentiment_analysis/bin/activate
 ```bash
 pip3 install -r requirements.txt
 python3 -c "import nltk; nltk.download('vader_lexicon'); nltk.download('punkt_tab'); nltk.download('stopwords'); nltk.download('wordnet')"
+pip install sqlalchemy psycopg2-binary
+```
+### 4. Configurer le fichier .env
+```bash
+pip install python-dotenv
+cp utils/.env_example utils/.env
 ```
