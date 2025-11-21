@@ -8,11 +8,11 @@ fake_post = {
     "title": "Test post",
     "selftext": "This is a test post for Netflix",
     "subreddit": "netflix",
-    "created_utc": 1700000000,  # Timestamp Unix
-    "sentiment": "positive"  # Sera ajouté par le consumer d'analyse
+    "created_utc": 1700000000, 
+    "sentiment": "positive"  
 }
 
-print("🧪 Test d'insertion dans la DB...")
+print("Test d'insertion dans la DB...")
 try:
     post = save_post_to_db(fake_post)
     print(f"Test réussi ! Post ID: {post.post_id}")
