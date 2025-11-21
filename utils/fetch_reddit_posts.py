@@ -28,7 +28,6 @@ def fetch_reddit_posts(subreddit=NETFLIX_SUBREDDIT):
                     "title": p["title"],
                     "author": p["author"],
                     "created_utc": p["created_utc"],
-                    "score": p["score"],
                     "subreddit": p["subreddit"],
                     "selftext": p["selftext"],
                 }
