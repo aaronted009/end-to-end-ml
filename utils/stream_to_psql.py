@@ -7,23 +7,23 @@ import logging
 from datetime import datetime
 
 
-# consumer = KafkaConsumer(
-#     "reddit_stream",
-#     bootstrap_servers="localhost:9092",
-#     auto_offset_reset="earliest",
-#     enable_auto_commit=True,
-#     value_deserializer=lambda m: json.loads(m.decode("utf-8"))
-# )
+consumer = KafkaConsumer(
+    "reddit_stream",
+    bootstrap_servers="localhost:9092",
+    auto_offset_reset="earliest",
+    enable_auto_commit=True,
+    value_deserializer=lambda m: json.loads(m.decode("utf-8"))
+)
 
 KAFKA_BOOTSTRAP = "localhost:9092"
 INPUT_TOPIC = "reddit_stream"
-# GROUP_ID = "reddit_loader"
+GROUP_ID = "reddit_loader"
 
 def create_consumer():
     return KafkaConsumer(
         INPUT_TOPIC,
         bootstrap_servers=KAFKA_BOOTSTRAP,
-        # group_id=GROUP_ID,
+        group_id=GROUP_ID,
         auto_offset_reset='earliest',
         enable_auto_commit=True,
         value_deserializer=lambda x: json.loads(x.decode('utf-8'))
@@ -71,6 +71,7 @@ def save_post_to_db(post_data):
         print("Ajout du post dans PostgreSQL")
         db.refresh(post)
         
+
         return post
         
     except SQLAlchemyError as e:
@@ -86,9 +87,7 @@ def consume_and_load():
     try:
         for message in consumer:
             try:
-                
                 post_data = message.value
-                print(post_data)
                 save_post_to_db(post_data)
                 
             except Exception as e:
