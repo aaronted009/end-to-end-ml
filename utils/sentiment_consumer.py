@@ -3,7 +3,6 @@ import json
 from modeling import predict_post_label
 from stream_to_kafka import subreddits_topics
 import threading
-import os
 
 
 producer = KafkaProducer(
