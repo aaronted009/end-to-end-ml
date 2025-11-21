@@ -4,7 +4,7 @@ from stream_to_psql import save_post_to_db
 
 # Simuler un post Reddit
 fake_post = {
-    "id": "test_123",
+    "id": "test_1",
     "title": "Test post",
     "selftext": "This is a test post for Netflix",
     "subreddit": "netflix",
