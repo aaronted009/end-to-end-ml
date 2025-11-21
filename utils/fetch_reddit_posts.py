@@ -6,7 +6,7 @@ TECHNOLOGY_SUBREDDIT = "technology"
 GAMING_SUBREDDIT = "gaming"
 
 
-def fetch_reddit_posts(subreddit=NETFLIX_SUBREDDIT):
+def fetch_reddit_posts(subreddit):
     url = f"https://www.reddit.com/r/{subreddit}/new.json"
     headers = {"User-Agent": "kafka-stream-agent"}
     try:
@@ -28,7 +28,6 @@ def fetch_reddit_posts(subreddit=NETFLIX_SUBREDDIT):
                     "title": p["title"],
                     "author": p["author"],
                     "created_utc": p["created_utc"],
-                    "score": p["score"],
                     "subreddit": p["subreddit"],
                     "selftext": p["selftext"],
                 }
