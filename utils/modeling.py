@@ -5,13 +5,15 @@ from nltk.stem import WordNetLemmatizer
 from sklearn.naive_bayes import MultinomialNB, ComplementNB, BernoulliNB
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import RandomForestClassifier
+# from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GridSearchCV
 from sklearn.svm import LinearSVC
 
 import pandas as pd
 import pickle
 from scipy.sparse import spmatrix
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 def split_data(dataset: pd.DataFrame):
     
@@ -76,8 +78,8 @@ def preprocessing(book_text: str):
     for line in lines:
         tokens.extend(word_tokenize(line))
 
-    mine_stopwords = fetch_stopwords()
-    french_stopwords = set(stopwords.words('french'))
+    # mine_stopwords = fetch_stopwords()
+    english_stopwords = set(stopwords.words('english'))
     
 
     clean_tokens = [
@@ -87,19 +89,17 @@ def preprocessing(book_text: str):
     
     clean_tokens = [
         w for w in clean_tokens 
-        if w not in mine_stopwords 
-        and w not in french_stopwords
+        if # w not in mine_stopwords and  
+        w not in english_stopwords
     ]
 
-    # Lemmatisation
+    # lemmatisation
     lemmatizer = WordNetLemmatizer()
-    lemmatized_words = [lemmatizer.lemmatize(word, 'n') for word in clean_tokens]
-
     lemmatized_words = [
-        w for w in lemmatized_words 
-        if w not in mine_stopwords 
-        and w not in french_stopwords
+        lemmatizer.lemmatize(word, 'n') 
+        for word in clean_tokens
     ]
+
     
     processed_text = ' '.join(lemmatized_words)
 
@@ -109,7 +109,7 @@ def preprocessing(book_text: str):
 
 tfidf_model = TfidfVectorizer(
     stop_words='english', 
-    max_features=10000, 
+    # max_features=10000, 
     max_df=0.9, 
     min_df=2, 
     # token_pattern=r'\b\w{5,}\b'
@@ -136,8 +136,8 @@ def render_best_model(X: spmatrix, y: pd.Series) -> list:
         'lor' : LogisticRegression(random_state=42),
         'bnb' : BernoulliNB(),
         'cmnb' : ComplementNB(),
-        'rdf' : RandomForestClassifier(random_state=42),
-        'lsvc' : LinearSVC(random_state=42, max_iter=1000) 
+        # 'rdf' : RandomForestClassifier(random_state=42),
+        'lsvc' : LinearSVC(random_state=42, max_iter=10000) 
     }
     
     params = {
@@ -145,7 +145,7 @@ def render_best_model(X: spmatrix, y: pd.Series) -> list:
         'lor' : {'C' : [1, 10, 25, 50, 100]},
         'bnb' : {'alpha': [1, 10, 25, 50, 100]},
         'cmnb' : {'alpha': [1, 10, 25, 50, 100]},
-        'rdf' : {'n_estimators': [50, 100, 150]},
+        # 'rdf' : {'n_estimators': [50, 100, 150]},
         'lsvc' : {'C' : [1, 10, 25, 50, 100] }
     }   
 
@@ -219,3 +219,14 @@ if __name__ == '__main__':
     sentence = input('enter a review: ')
     prediction = predict_tweet_label(sentence)
     print(sentence, '\nTag: ', prediction)
+    
+def display_cm_heatmap(confusion_matrix):
+    
+    plt.figure(figsize=(12, 10))
+    sns.heatmap(confusion_matrix, annot=True, fmt='d', cmap='Reds', 
+            xticklabels=['pos', 'neg'],
+            yticklabels=['pos', 'neg'],
+            cbar_kws={'label': 'Predictions'})
+    plt.title(f'Confusion matrix')
+    plt.tight_layout()
+    plt.show()
