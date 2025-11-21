@@ -66,7 +66,7 @@ def save_post_to_db(post_data):
         
     except SQLAlchemyError as e:
         db.rollback()
-        print("SQLAlchemy Error: ", e)
+        print("SQLAlchemy Error..")
         
     finally:
         db.close()
