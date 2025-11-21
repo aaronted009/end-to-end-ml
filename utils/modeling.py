@@ -12,8 +12,10 @@ from sklearn.svm import LinearSVC
 import pandas as pd
 import pickle
 from scipy.sparse import spmatrix
-import matplotlib.pyplot as plt
-import seaborn as sns
+import os
+
+current_dir_path = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT_DIR = os.path.dirname(current_dir_path)
 
 def split_data(dataset: pd.DataFrame):
     
@@ -120,7 +122,7 @@ def transform_train_test(train, test):
     train_transformed = tfidf_model.fit_transform(train)
     test_transformed = tfidf_model.transform(test)
     
-    with open('../data/processed/tfidf.pkl', 'wb') as f:
+    with open(f'{PROJECT_ROOT_DIR}/data/processed/tfidf.pkl', 'wb') as f:
     
         pickle.dump({'model' : tfidf_model}, f)
 
@@ -178,7 +180,7 @@ def render_tweet_tfidf(words: str):
     
     try:
         
-        with open('../data/processed/tfidf.pkl', 'rb') as f:
+        with open(f'{PROJECT_ROOT_DIR}/data/processed/tfidf.pkl', 'rb') as f:
             
             content = pickle.load(f)
             
@@ -202,7 +204,7 @@ def predict_post_label(tweet: str):
     
     try:
         
-        with open('../data/processed/best_model.pkl', 'rb') as f:
+        with open(f'{PROJECT_ROOT_DIR}/data/processed/best_model.pkl', 'rb') as f:
             
             content = pickle.load(f)
         
@@ -215,6 +217,7 @@ def predict_post_label(tweet: str):
         print('Best model not found. You may need to run generate_model notebook before.')
         
 if __name__ == '__main__':
+    # print(PROJECT_ROOT_DIR)
     
     sentence = input('enter a review: ')
     prediction = predict_post_label(sentence)

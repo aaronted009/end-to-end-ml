@@ -4,6 +4,7 @@ from modeling import predict_post_label
 from stream_to_kafka import subreddits_topics
 import threading
 
+
 producer = KafkaProducer(
     bootstrap_servers="localhost:9092",
     value_serializer=lambda v: json.dumps(v).encode("utf-8")
@@ -24,6 +25,7 @@ def process_posts_prediction(topic_name: str):
         reddit_data = msg.value
         
         sentiment = predict_post_label(reddit_data["selftext"])
+        if not sentiment: continue
 
         payload = {
             **reddit_data,
